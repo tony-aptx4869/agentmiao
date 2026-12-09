@@ -1,0 +1,41 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Xcode — build products
+build/
+DerivedData/
+*.app
+*.dSYM.zip
+*.dSYM
+
+# Xcode — user-specific project state
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+*.xccheckout
+
+# Xcode — Obj-C/Swift generated
+*.hmap
+*.ipa
+
+# Swift Package Manager
+.build/
+.swiftpm/
+Package.resolved
+
+# CocoaPods / Carthage (if ever adopted)
+Pods/
+Carthage/Build/
+
+# Archives & distribution artifacts
+*.xcarchive
+*.dmg
+*.pkg
+*.tar.gz
+*.zip
+
+# Crash reports & logs
+*.log

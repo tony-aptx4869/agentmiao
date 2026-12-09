@@ -1,0 +1,341 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 60;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		BF1100000000000000000001 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = FR1100000000000000000001 /* AppDelegate.swift */; };
+		BF1100000000000000000002 /* AgentMiaoApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = FR1100000000000000000002 /* AgentMiaoApp.swift */; };
+		BF110000000000000000000F /* AppLogger.swift in Sources */ = {isa = PBXBuildFile; fileRef = FR110000000000000000000F /* AppLogger.swift */; };
+		BF1100000000000000000014 /* TranscriptWatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = FR1100000000000000000014 /* TranscriptWatcher.swift */; };
+		BF1100000000000000000015 /* AuditWatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = FR1100000000000000000015 /* AuditWatcher.swift */; };
+		BF1100000000000000000016 /* RequestModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = FR1100000000000000000016 /* RequestModels.swift */; };
+		BF1100000000000000000017 /* RequestScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = FR1100000000000000000017 /* RequestScheduler.swift */; };
+		BF1100000000000000000003 /* AgentState.swift in Sources */ = {isa = PBXBuildFile; fileRef = FR1100000000000000000003 /* AgentState.swift */; };
+		BF1100000000000000000004 /* ConfigStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = FR1100000000000000000004 /* ConfigStore.swift */; };
+		BF1100000000000000000005 /* StateWatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = FR1100000000000000000005 /* StateWatcher.swift */; };
+		BF1100000000000000000006 /* WebhookPusher.swift in Sources */ = {isa = PBXBuildFile; fileRef = FR1100000000000000000006 /* WebhookPusher.swift */; };
+		BF1100000000000000000007 /* StatusItemController.swift in Sources */ = {isa = PBXBuildFile; fileRef = FR1100000000000000000007 /* StatusItemController.swift */; };
+		BF1100000000000000000008 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FR1100000000000000000008 /* SettingsView.swift */; };
+		BF1100000000000000000009 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = FR1100000000000000000009 /* Localizable.xcstrings */; };
+		BF110000000000000000000E /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = FR110000000000000000000E /* InfoPlist.xcstrings */; };
+		BF1100000000000000000010 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = FR1100000000000000000010 /* Assets.xcassets */; };
+		BF1100000000000000000011 /* menubar_working.png in Resources */ = {isa = PBXBuildFile; fileRef = FR1100000000000000000011 /* menubar_working.png */; };
+		BF1100000000000000000012 /* menubar_available.png in Resources */ = {isa = PBXBuildFile; fileRef = FR1100000000000000000012 /* menubar_available.png */; };
+		BF1100000000000000000013 /* menubar_question.png in Resources */ = {isa = PBXBuildFile; fileRef = FR1100000000000000000013 /* menubar_question.png */; };
+		BF110000000000000000000A /* hook_report.sh in Resources */ = {isa = PBXBuildFile; fileRef = FR110000000000000000000A /* hook_report.sh */; };
+		BF110000000000000000000B /* install_hooks.sh in Resources */ = {isa = PBXBuildFile; fileRef = FR110000000000000000000B /* install_hooks.sh */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		FR1100000000000000000001 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		FR1100000000000000000002 /* AgentMiaoApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentMiaoApp.swift; sourceTree = "<group>"; };
+		FR1100000000000000000014 /* TranscriptWatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscriptWatcher.swift; sourceTree = "<group>"; };
+		FR1100000000000000000015 /* AuditWatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuditWatcher.swift; sourceTree = "<group>"; };
+		FR1100000000000000000016 /* RequestModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RequestModels.swift; sourceTree = "<group>"; };
+		FR1100000000000000000017 /* RequestScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RequestScheduler.swift; sourceTree = "<group>"; };
+		FR110000000000000000000F /* AppLogger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLogger.swift; sourceTree = "<group>"; };
+		FR1100000000000000000003 /* AgentState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentState.swift; sourceTree = "<group>"; };
+		FR1100000000000000000004 /* ConfigStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfigStore.swift; sourceTree = "<group>"; };
+		FR1100000000000000000005 /* StateWatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StateWatcher.swift; sourceTree = "<group>"; };
+		FR1100000000000000000006 /* WebhookPusher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebhookPusher.swift; sourceTree = "<group>"; };
+		FR1100000000000000000007 /* StatusItemController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusItemController.swift; sourceTree = "<group>"; };
+		FR1100000000000000000008 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		FR1100000000000000000009 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		FR110000000000000000000E /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
+		FR1100000000000000000010 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		FR1100000000000000000011 /* menubar_working.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = menubar_working.png; sourceTree = "<group>"; };
+		FR1100000000000000000012 /* menubar_available.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = menubar_available.png; sourceTree = "<group>"; };
+		FR1100000000000000000013 /* menubar_question.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = menubar_question.png; sourceTree = "<group>"; };
+		FR110000000000000000000A /* hook_report.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = hook_report.sh; sourceTree = "<group>"; };
+		FR110000000000000000000B /* install_hooks.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = install_hooks.sh; sourceTree = "<group>"; };
+		FR110000000000000000000C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		FR110000000000000000000D /* AgentMiao.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AgentMiao.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		PH1100000000000000000003 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		GR1100000000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				GR1100000000000000000003 /* AgentMiao */,
+				GR1100000000000000000002 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		GR1100000000000000000002 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				FR110000000000000000000D /* AgentMiao.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		GR1100000000000000000003 /* AgentMiao */ = {
+			isa = PBXGroup;
+			children = (
+				FR1100000000000000000002 /* AgentMiaoApp.swift */,
+				FR1100000000000000000001 /* AppDelegate.swift */,
+				FR110000000000000000000F /* AppLogger.swift */,
+				FR1100000000000000000003 /* AgentState.swift */,
+				FR1100000000000000000004 /* ConfigStore.swift */,
+				FR1100000000000000000005 /* StateWatcher.swift */,
+				FR1100000000000000000006 /* WebhookPusher.swift */,
+				FR1100000000000000000007 /* StatusItemController.swift */,
+				FR1100000000000000000008 /* SettingsView.swift */,
+				FR1100000000000000000014 /* TranscriptWatcher.swift */,
+				FR1100000000000000000015 /* AuditWatcher.swift */,
+				FR1100000000000000000016 /* RequestModels.swift */,
+				FR1100000000000000000017 /* RequestScheduler.swift */,
+				FR1100000000000000000009 /* Localizable.xcstrings */,
+				FR110000000000000000000E /* InfoPlist.xcstrings */,
+				FR110000000000000000000C /* Info.plist */,
+				GR1100000000000000000004 /* Resources */,
+			);
+			path = AgentMiao;
+			sourceTree = "<group>";
+		};
+		GR1100000000000000000004 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				FR1100000000000000000010 /* Assets.xcassets */,
+				FR1100000000000000000011 /* menubar_working.png */,
+				FR1100000000000000000012 /* menubar_available.png */,
+				FR1100000000000000000013 /* menubar_question.png */,
+				FR110000000000000000000A /* hook_report.sh */,
+				FR110000000000000000000B /* install_hooks.sh */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		TG1100000000000000000001 /* AgentMiao */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CL1100000000000000000002 /* Build configuration list for PBXNativeTarget "AgentMiao" */;
+			buildPhases = (
+				PH1100000000000000000001 /* Sources */,
+				PH1100000000000000000003 /* Frameworks */,
+				PH1100000000000000000002 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = AgentMiao;
+			productName = AgentMiao;
+			productReference = FR110000000000000000000D /* AgentMiao.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		PJ1100000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 2700;
+				TargetAttributes = {
+					TG1100000000000000000001 = {
+						CreatedOnToolsVersion = 27.2;
+					};
+				};
+			};
+			buildConfigurationList = CL1100000000000000000001 /* Build configuration list for PBXProject "AgentMiao" */;
+			compatibilityVersion = "Xcode 15.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+				"zh-Hans",
+			);
+			mainGroup = GR1100000000000000000001;
+			productRefGroup = GR1100000000000000000002 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				TG1100000000000000000001 /* AgentMiao */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		PH1100000000000000000002 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BF1100000000000000000009 /* Localizable.xcstrings in Resources */,
+				BF110000000000000000000E /* InfoPlist.xcstrings in Resources */,
+				BF1100000000000000000010 /* Assets.xcassets in Resources */,
+				BF1100000000000000000011 /* menubar_working.png in Resources */,
+				BF1100000000000000000012 /* menubar_available.png in Resources */,
+				BF1100000000000000000013 /* menubar_question.png in Resources */,
+				BF110000000000000000000A /* hook_report.sh in Resources */,
+				BF110000000000000000000B /* install_hooks.sh in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		PH1100000000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BF1100000000000000000001 /* AppDelegate.swift in Sources */,
+				BF1100000000000000000002 /* AgentMiaoApp.swift in Sources */,
+				BF110000000000000000000F /* AppLogger.swift in Sources */,
+				BF1100000000000000000003 /* AgentState.swift in Sources */,
+				BF1100000000000000000004 /* ConfigStore.swift in Sources */,
+				BF1100000000000000000005 /* StateWatcher.swift in Sources */,
+				BF1100000000000000000006 /* WebhookPusher.swift in Sources */,
+				BF1100000000000000000007 /* StatusItemController.swift in Sources */,
+				BF1100000000000000000008 /* SettingsView.swift in Sources */,
+				BF1100000000000000000014 /* TranscriptWatcher.swift in Sources */,
+				BF1100000000000000000015 /* AuditWatcher.swift in Sources */,
+				BF1100000000000000000016 /* RequestModels.swift in Sources */,
+				BF1100000000000000000017 /* RequestScheduler.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		CF1100000000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		CF1100000000000000000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+			};
+			name = Release;
+		};
+		CF1100000000000000000003 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = AgentMiao/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 2.0;
+				PRODUCT_BUNDLE_IDENTIFIER = vip.aptx4869.agentmiao;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		CF1100000000000000000004 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = AgentMiao/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 2.0;
+				PRODUCT_BUNDLE_IDENTIFIER = vip.aptx4869.agentmiao;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		CL1100000000000000000001 /* Build configuration list for PBXProject "AgentMiao" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CF1100000000000000000001 /* Debug */,
+				CF1100000000000000000002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		CL1100000000000000000002 /* Build configuration list for PBXNativeTarget "AgentMiao" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CF1100000000000000000003 /* Debug */,
+				CF1100000000000000000004 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = PJ1100000000000000000001 /* Project object */;
+}
