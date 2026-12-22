@@ -61,7 +61,14 @@ final class RelaySender {
         var skipReason: String?
 
         for name in names {
-            guard let source = sources.first(where: { task.dataSourceIDs.contains($0.id) && $0.resultVariable.rawValue == name }) else {
+            let candidates = sources.filter { task.dataSourceIDs.contains($0.id) && $0.resultVariable.rawValue == name }
+            if candidates.count > 1 {
+                // Two linked sources claim the same variable: refuse rather than pick one.
+                presence[name] = false
+                skipReason = skipReason ?? "duplicate result variable \(name) in linked data sources"
+                continue
+            }
+            guard let source = candidates.first else {
                 presence[name] = false
                 skipReason = skipReason ?? "variable \(name) has no linked data source"
                 continue

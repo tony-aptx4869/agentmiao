@@ -118,27 +118,62 @@ enum TemplateEngine {
             sentinelValues[sentinel] = value
         }
 
-        var working = ""
-        for token in tokens {
-            switch token {
-            case .literal(let text):
-                working += text
-            case .escapedOpen:
-                working += "{{"
-            case .escapedClose:
-                working += "}}"
-            case .variable(let name):
-                working += sentinelByName[name] ?? ""
-            }
-        }
+        // A template that is only one variable stays on the plain branch: a string
+        // value is inserted verbatim, an object/array as compact JSON.
+        let onlyVariable: Bool = {
+            guard tokens.count == 1, case .variable = tokens[0] else { return false }
+            return true
+        }()
 
-        if let json = try? JSONSerialization.jsonObject(with: Data(working.utf8), options: [.fragmentsAllowed]) {
-            let resolved = try resolveJSON(json, sentinelValues: sentinelValues)
-            guard let data = try? JSONSerialization.data(withJSONObject: resolved, options: [.fragmentsAllowed]),
-                  let output = String(data: data, encoding: .utf8) else {
-                throw TemplateEngineError.renderingFailed("could not serialize JSON output")
+        if !onlyVariable {
+            // Build the JSON probe with context-aware sentinels: a variable inside
+            // a JSON string keeps the bare sentinel, a variable in value position
+            // gets a quoted sentinel so the probe stays parseable JSON.
+            var working = ""
+            var inString = false
+            var escaping = false
+            func appendLiteral(_ char: Character) {
+                working.append(char)
+                if inString {
+                    if escaping {
+                        escaping = false
+                    } else if char == "\\" {
+                        escaping = true
+                    } else if char == "\"" {
+                        inString = false
+                    }
+                } else if char == "\"" {
+                    inString = true
+                }
             }
-            return output
+            for token in tokens {
+                switch token {
+                case .literal(let text):
+                    for char in text { appendLiteral(char) }
+                case .escapedOpen:
+                    appendLiteral("{")
+                    appendLiteral("{")
+                case .escapedClose:
+                    appendLiteral("}")
+                    appendLiteral("}")
+                case .variable(let name):
+                    let sentinel = sentinelByName[name] ?? ""
+                    if inString {
+                        working += sentinel
+                    } else {
+                        working += "\"\(sentinel)\""
+                    }
+                }
+            }
+
+            if let json = try? JSONSerialization.jsonObject(with: Data(working.utf8), options: [.fragmentsAllowed]) {
+                let resolved = try resolveJSON(json, sentinelValues: sentinelValues)
+                guard let data = try? JSONSerialization.data(withJSONObject: resolved, options: [.fragmentsAllowed]),
+                      let output = String(data: data, encoding: .utf8) else {
+                    throw TemplateEngineError.renderingFailed("could not serialize JSON output")
+                }
+                return output
+            }
         }
 
         return renderPlain(tokens, values: values)
