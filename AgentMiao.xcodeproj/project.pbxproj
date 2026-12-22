@@ -28,6 +28,8 @@
 		BF1100000000000000000013 /* menubar_question.png in Resources */ = {isa = PBXBuildFile; fileRef = FR1100000000000000000013 /* menubar_question.png */; };
 		BF110000000000000000000A /* hook_report.sh in Resources */ = {isa = PBXBuildFile; fileRef = FR110000000000000000000A /* hook_report.sh */; };
 		BF110000000000000000000B /* install_hooks.sh in Resources */ = {isa = PBXBuildFile; fileRef = FR110000000000000000000B /* install_hooks.sh */; };
+		BF1100000000000000000018 /* RelayModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = FR1100000000000000000018 /* RelayModels.swift */; };
+		BF1100000000000000000019 /* RelayConfigKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = FR1100000000000000000019 /* RelayConfigKeys.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -54,6 +56,8 @@
 		FR110000000000000000000B /* install_hooks.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = install_hooks.sh; sourceTree = "<group>"; };
 		FR110000000000000000000C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		FR110000000000000000000D /* AgentMiao.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AgentMiao.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		FR1100000000000000000018 /* RelayModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RelayModels.swift; sourceTree = "<group>"; };
+		FR1100000000000000000019 /* RelayConfigKeys.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RelayConfigKeys.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -99,6 +103,8 @@
 				FR1100000000000000000015 /* AuditWatcher.swift */,
 				FR1100000000000000000016 /* RequestModels.swift */,
 				FR1100000000000000000017 /* RequestScheduler.swift */,
+				FR1100000000000000000018 /* RelayModels.swift */,
+				FR1100000000000000000019 /* RelayConfigKeys.swift */,
 				FR1100000000000000000009 /* Localizable.xcstrings */,
 				FR110000000000000000000E /* InfoPlist.xcstrings */,
 				FR110000000000000000000C /* Info.plist */,
@@ -210,6 +216,8 @@
 				BF1100000000000000000015 /* AuditWatcher.swift in Sources */,
 				BF1100000000000000000016 /* RequestModels.swift in Sources */,
 				BF1100000000000000000017 /* RequestScheduler.swift in Sources */,
+				BF1100000000000000000018 /* RelayModels.swift in Sources */,
+				BF1100000000000000000019 /* RelayConfigKeys.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

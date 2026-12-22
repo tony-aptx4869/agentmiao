@@ -63,12 +63,37 @@ final class ConfigStore: ObservableObject {
         }
     }
 
+    /// Master switch for the API relay.
+    @Published var relayEnabled: Bool {
+        didSet { defaults.set(relayEnabled, forKey: RelayConfigKeys.relayEnabled); logChange(RelayConfigKeys.relayEnabled, "\(oldValue)", "\(relayEnabled)") }
+    }
+
+    /// Endpoints polled by the API relay.
+    @Published var dataSources: [DataSource] {
+        didSet {
+            if let d = try? JSONEncoder().encode(dataSources) { defaults.set(d, forKey: RelayConfigKeys.dataSources) }
+            logChange(RelayConfigKeys.dataSources, Self.compactJSON(oldValue), Self.compactJSON(dataSources))
+        }
+    }
+
+    /// Outbound tasks driven by data source snapshots.
+    @Published var relayTasks: [RelayTask] {
+        didSet {
+            if let d = try? JSONEncoder().encode(relayTasks) { defaults.set(d, forKey: RelayConfigKeys.relayTasks) }
+            logChange(RelayConfigKeys.relayTasks, Self.compactJSON(oldValue), Self.compactJSON(relayTasks))
+        }
+    }
+
     private init() {
         let d = UserDefaults.standard
 
         hooksAutoInstalled = d.object(forKey: "hooksAutoInstalled") == nil ? false : d.bool(forKey: "hooksAutoInstalled")
         pushEnabled = d.object(forKey: "pushEnabled") == nil ? true : d.bool(forKey: "pushEnabled")
         heartbeatInterval = max(1, d.object(forKey: "heartbeatInterval") == nil ? 30 : d.integer(forKey: "heartbeatInterval"))
+
+        relayEnabled = d.object(forKey: RelayConfigKeys.relayEnabled) == nil ? false : d.bool(forKey: RelayConfigKeys.relayEnabled)
+        dataSources = Self.decode([DataSource].self, from: d.data(forKey: RelayConfigKeys.dataSources)) ?? []
+        relayTasks = Self.decode([RelayTask].self, from: d.data(forKey: RelayConfigKeys.relayTasks)) ?? []
 
         if let data = d.data(forKey: "headers"),
            let decoded = try? JSONDecoder().decode([HeaderKV].self, from: data) {
