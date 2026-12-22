@@ -35,6 +35,10 @@ final class AppLogger {
         queue.async { self.write(line) }
     }
 
+    func logRelay(_ message: String, secrets: [String] = [], sensitiveHeaders: Set<String> = []) {
+        log(.system, Redaction.redact(message, secrets: secrets, sensitiveHeaderNames: sensitiveHeaders))
+    }
+
     // MARK: - File output
 
     private static func timestamp() -> String {
