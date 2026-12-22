@@ -4,7 +4,7 @@ import SwiftUI
 /// is unreliable in some build environments.
 final class SettingsTabModel: ObservableObject {
     enum Tab: String {
-        case general, headers, requests
+        case general, headers, requests, relay
     }
     @Published var selectedTab: Tab = .general
 }
@@ -27,6 +27,7 @@ struct SettingsView: View {
     @ObservedObject var config: ConfigStore
     @ObservedObject var tabModel: SettingsTabModel
     @ObservedObject var requestsUI: RequestsUIState
+    let scheduler: RelayScheduler
     let onInstallHooks: () -> Void
 
     var body: some View {
@@ -48,6 +49,12 @@ struct SettingsView: View {
                     Label(NSLocalizedString("Requests", comment: ""), systemImage: "doc.plaintext")
                 }
                 .tag(SettingsTabModel.Tab.requests)
+
+            RelayTab(config: config, scheduler: scheduler)
+                .tabItem {
+                    Label(NSLocalizedString("Relay", comment: ""), systemImage: "network")
+                }
+                .tag(SettingsTabModel.Tab.relay)
         }
         .onChange(of: tabModel.selectedTab) { old, new in
             AppLogger.shared.log(.ui, "settings tab: \(old.rawValue) -> \(new.rawValue)")

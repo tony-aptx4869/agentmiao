@@ -10,6 +10,7 @@ struct AgentMiaoApp: App {
                 config: appDelegate.config,
                 tabModel: appDelegate.settingsTabModel,
                 requestsUI: appDelegate.requestsUIState,
+                scheduler: appDelegate.relayScheduler,
                 onInstallHooks: { appDelegate.installHooks() }
             )
         }

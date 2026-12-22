@@ -35,6 +35,7 @@
 		BF110000000000000000001C /* DataSourceFetcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = FR110000000000000000001C /* DataSourceFetcher.swift */; };
 		BF110000000000000000001D /* RelaySender.swift in Sources */ = {isa = PBXBuildFile; fileRef = FR110000000000000000001D /* RelaySender.swift */; };
 		BF110000000000000000001E /* RelayScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = FR110000000000000000001E /* RelayScheduler.swift */; };
+		BF110000000000000000001F /* RelayTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = FR110000000000000000001F /* RelayTab.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -68,6 +69,7 @@
 		FR110000000000000000001C /* DataSourceFetcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataSourceFetcher.swift; sourceTree = "<group>"; };
 		FR110000000000000000001D /* RelaySender.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RelaySender.swift; sourceTree = "<group>"; };
 		FR110000000000000000001E /* RelayScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RelayScheduler.swift; sourceTree = "<group>"; };
+		FR110000000000000000001F /* RelayTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RelayTab.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -120,6 +122,7 @@
 				FR110000000000000000001C /* DataSourceFetcher.swift */,
 				FR110000000000000000001D /* RelaySender.swift */,
 				FR110000000000000000001E /* RelayScheduler.swift */,
+				FR110000000000000000001F /* RelayTab.swift */,
 				FR1100000000000000000009 /* Localizable.xcstrings */,
 				FR110000000000000000000E /* InfoPlist.xcstrings */,
 				FR110000000000000000000C /* Info.plist */,
@@ -238,6 +241,7 @@
 				BF110000000000000000001C /* DataSourceFetcher.swift in Sources */,
 				BF110000000000000000001D /* RelaySender.swift in Sources */,
 				BF110000000000000000001E /* RelayScheduler.swift in Sources */,
+				BF110000000000000000001F /* RelayTab.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
