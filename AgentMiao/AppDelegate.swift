@@ -111,6 +111,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 self.config.hooksAutoInstalled = true
             }
         }
+
+#if DEBUG
+        // UI verification hook (verify-agentmiao): opens Settings and optionally
+        // selects a tab on launch. Inert unless the test plist keys are set.
+        let uiDefaults = UserDefaults.standard
+        if let tab = uiDefaults.string(forKey: "uiTestTab"),
+           let selected = SettingsTabModel.Tab(rawValue: tab) {
+            settingsTabModel.selectedTab = selected
+        }
+        if uiDefaults.bool(forKey: "uiTestOpenSettings") {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [weak self] in self?.showSettings() }
+        }
+#endif
     }
 
     /// Closing any window must never quit the app.

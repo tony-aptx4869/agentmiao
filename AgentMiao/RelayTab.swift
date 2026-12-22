@@ -4,6 +4,9 @@ struct RelayTab: View {
     private final class RelayUIState: ObservableObject {
         @Published var editingSource: DataSource?
         @Published var editingTask: RelayTask?
+        @Published var isNewSource = false
+        @Published var isNewTask = false
+        @Published var editingVariableText: String = "data"
         @Published var deleteSource: DataSource?
         @Published var deleteTask: RelayTask?
         @Published var referencedTasks: String?
@@ -18,7 +21,11 @@ struct RelayTab: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Toggle(NSLocalizedString("Enable Relay", comment: ""), isOn: $config.relayEnabled)
+            HStack {
+                Text(NSLocalizedString("Relay", comment: "")).font(.headline)
+                Spacer()
+                Toggle(NSLocalizedString("Enable Relay", comment: ""), isOn: $config.relayEnabled)
+            }
 
             HStack {
                 Text(NSLocalizedString("Data sources", comment: "")).font(.headline)
@@ -26,8 +33,8 @@ struct RelayTab: View {
                 Button(NSLocalizedString("Add data source", comment: "")) { addSource() }
             }
             List {
-                ForEach(config.dataSources.indices, id: \.self) { index in
-                    sourceRow(config.dataSources[index], index: index)
+                ForEach(config.dataSources) { source in
+                    sourceRow(source)
                 }
             }
             .frame(minHeight: 120)
@@ -43,8 +50,8 @@ struct RelayTab: View {
                 Button(NSLocalizedString("Add task", comment: "")) { addTask() }
             }
             List {
-                ForEach(config.relayTasks.indices, id: \.self) { index in
-                    taskRow(config.relayTasks[index], index: index)
+                ForEach(config.relayTasks) { task in
+                    taskRow(task)
                 }
             }
             .frame(minHeight: 110)
@@ -56,15 +63,34 @@ struct RelayTab: View {
         }
         .padding(.horizontal)
         .onReceive(Timer.publish(every: 1, on: .main, in: .common).autoconnect()) { ui.refreshTick = $0 }
-        .sheet(item: $ui.editingSource) { source in
-            DataSourceEditView(initial: source, onCancel: { ui.editingSource = nil }) { draft, variableText in
-                saveSource(draft, variableText: variableText)
-            }
+        .sheet(item: $ui.editingSource) { _ in
+            DataSourceEditView(
+                draft: Binding(
+                    get: { ui.editingSource ?? placeholderSource },
+                    set: { ui.editingSource = $0 }
+                ),
+                variableText: Binding(
+                    get: { ui.editingVariableText },
+                    set: { ui.editingVariableText = $0 }
+                ),
+                isNew: ui.isNewSource,
+                onCancel: { ui.editingSource = nil },
+                onSave: { saveSource(ui.editingSource ?? placeholderSource, variableText: ui.editingVariableText) },
+                onDelete: ui.isNewSource ? nil : { deleteEditingSource() }
+            )
         }
-        .sheet(item: $ui.editingTask) { task in
-            RelayTaskEditView(initial: task, sources: config.dataSources, onCancel: { ui.editingTask = nil }) { draft in
-                saveTask(draft)
-            }
+        .sheet(item: $ui.editingTask) { _ in
+            RelayTaskEditView(
+                draft: Binding(
+                    get: { ui.editingTask ?? placeholderTask },
+                    set: { ui.editingTask = $0 }
+                ),
+                sources: config.dataSources,
+                isNew: ui.isNewTask,
+                onCancel: { ui.editingTask = nil },
+                onSave: { saveTask(ui.editingTask ?? placeholderTask) },
+                onDelete: ui.isNewTask ? nil : { deleteEditingTask() }
+            )
         }
         .alert(Text(NSLocalizedString("Delete data source?", comment: "")), isPresented: Binding(
             get: { ui.deleteSource != nil },
@@ -121,9 +147,31 @@ struct RelayTab: View {
         }
     }
 
+    private var placeholderSource: DataSource {
+        DataSource(name: "", resultVariable: ResultVariable("data")!)
+    }
+
+    private var placeholderTask: RelayTask {
+        RelayTask(name: "")
+    }
+
+    private func deleteEditingSource() {
+        guard let source = ui.editingSource else { return }
+        let id = source.id
+        ui.editingSource = nil
+        deleteSource(config.dataSources.first(where: { $0.id == id }) ?? source)
+    }
+
+    private func deleteEditingTask() {
+        guard let task = ui.editingTask else { return }
+        let id = task.id
+        ui.editingTask = nil
+        config.relayTasks.removeAll { $0.id == id }
+    }
+
     // MARK: - Rows
 
-    private func sourceRow(_ source: DataSource, index: Int) -> some View {
+    private func sourceRow(_ source: DataSource) -> some View {
         let rt = scheduler.runtime(for: source.id)
         _ = ui.refreshTick
         return HStack(alignment: .top, spacing: 8) {
@@ -136,22 +184,25 @@ struct RelayTab: View {
                 Text("\(source.method.rawValue) \(source.url.isEmpty ? NSLocalizedString("No URL", comment: "") : source.url)")
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                Text("\(source.resultVariable.rawValue) | \(source.pollInterval) \(NSLocalizedString(source.pollUnit.rawValue, comment: "")) | \(source.extractPath)")
+                Text(sourceSummary(source))
                     .font(.caption2)
                     .foregroundStyle(.secondary)
                 Text(sourceStatus(rt))
                     .font(.caption2)
                     .foregroundStyle(.secondary)
-                Button(NSLocalizedString("Fetch now", comment: "")) {
-                    scheduler.fetchNow(id: source.id)
-                }
-                .buttonStyle(.borderless)
-                .font(.caption2)
             }
             Spacer()
             HStack(spacing: 16) {
                 Button {
-                    config.dataSources[index].enabled.toggle()
+                    scheduler.fetchNow(id: source.id)
+                } label: {
+                    Image(systemName: "arrow.triangle.2.circlepath")
+                        .font(.system(size: 16))
+                }
+                .buttonStyle(.borderless)
+                .help(NSLocalizedString("Fetch now", comment: ""))
+                Button {
+                    toggleSource(source)
                 } label: {
                     Image(systemName: "power")
                         .font(.system(size: 16))
@@ -160,7 +211,7 @@ struct RelayTab: View {
                 .buttonStyle(.borderless)
                 .help(NSLocalizedString(source.enabled ? "Deactivate" : "Activate", comment: ""))
                 Button {
-                    ui.editingSource = source
+                    editSource(source)
                 } label: {
                     Image(systemName: "pencil")
                         .font(.system(size: 16))
@@ -168,7 +219,7 @@ struct RelayTab: View {
                 .buttonStyle(.borderless)
                 .help(NSLocalizedString("Edit", comment: ""))
                 Button(role: .destructive) {
-                    ui.deleteSource = source
+                    requestDeleteSource(source)
                 } label: {
                     Image(systemName: "trash")
                         .font(.system(size: 16))
@@ -179,7 +230,7 @@ struct RelayTab: View {
         }
     }
 
-    private func taskRow(_ task: RelayTask, index: Int) -> some View {
+    private func taskRow(_ task: RelayTask) -> some View {
         let rt = scheduler.taskRuntime(for: task.id)
         _ = ui.refreshTick
         return HStack(alignment: .top, spacing: 8) {
@@ -198,16 +249,19 @@ struct RelayTab: View {
                 Text(taskStatus(rt))
                     .font(.caption2)
                     .foregroundStyle(.secondary)
-                Button(NSLocalizedString("Send now", comment: "")) {
-                    scheduler.sendNow(id: task.id)
-                }
-                .buttonStyle(.borderless)
-                .font(.caption2)
             }
             Spacer()
             HStack(spacing: 16) {
                 Button {
-                    config.relayTasks[index].enabled.toggle()
+                    scheduler.sendNow(id: task.id)
+                } label: {
+                    Image(systemName: "paperplane")
+                        .font(.system(size: 16))
+                }
+                .buttonStyle(.borderless)
+                .help(NSLocalizedString("Send now", comment: ""))
+                Button {
+                    toggleTask(task)
                 } label: {
                     Image(systemName: "power")
                         .font(.system(size: 16))
@@ -216,7 +270,7 @@ struct RelayTab: View {
                 .buttonStyle(.borderless)
                 .help(NSLocalizedString(task.enabled ? "Deactivate" : "Activate", comment: ""))
                 Button {
-                    ui.editingTask = task
+                    editTask(task)
                 } label: {
                     Image(systemName: "pencil")
                         .font(.system(size: 16))
@@ -224,7 +278,7 @@ struct RelayTab: View {
                 .buttonStyle(.borderless)
                 .help(NSLocalizedString("Edit", comment: ""))
                 Button(role: .destructive) {
-                    ui.deleteTask = task
+                    requestDeleteTask(task)
                 } label: {
                     Image(systemName: "trash")
                         .font(.system(size: 16))
@@ -233,6 +287,15 @@ struct RelayTab: View {
                 .buttonStyle(.borderless)
             }
         }
+    }
+
+    private func sourceSummary(_ source: DataSource) -> String {
+        var parts = [
+            source.resultVariable.rawValue,
+            "\(source.pollInterval) \(NSLocalizedString(source.pollUnit.rawValue, comment: ""))"
+        ]
+        if !source.extractPath.isEmpty { parts.append(source.extractPath) }
+        return parts.joined(separator: " | ")
     }
 
     private func sourceStatus(_ rt: DataSourceRuntime?) -> String {
@@ -267,15 +330,53 @@ struct RelayTab: View {
 
     // MARK: - Actions
 
+    private func toggleSource(_ source: DataSource) {
+        guard let index = config.dataSources.firstIndex(where: { $0.id == source.id }) else { return }
+        config.dataSources[index].enabled.toggle()
+    }
+
+    private func toggleTask(_ task: RelayTask) {
+        guard let index = config.relayTasks.firstIndex(where: { $0.id == task.id }) else { return }
+        config.relayTasks[index].enabled.toggle()
+    }
+
+    private func editSource(_ source: DataSource) {
+        guard let index = config.dataSources.firstIndex(where: { $0.id == source.id }) else { return }
+        ui.isNewSource = false
+        ui.editingVariableText = config.dataSources[index].resultVariable.rawValue
+        ui.editingSource = config.dataSources[index]
+    }
+
+    private func editTask(_ task: RelayTask) {
+        guard let index = config.relayTasks.firstIndex(where: { $0.id == task.id }) else { return }
+        ui.isNewTask = false
+        var seeded = config.relayTasks[index]
+        let available = Set(config.dataSources.map(\.id))
+        seeded.dataSourceIDs = seeded.dataSourceIDs.filter { available.contains($0) }
+        ui.editingTask = seeded
+    }
+
+    private func requestDeleteSource(_ source: DataSource) {
+        guard let index = config.dataSources.firstIndex(where: { $0.id == source.id }) else { return }
+        ui.deleteSource = config.dataSources[index]
+    }
+
+    private func requestDeleteTask(_ task: RelayTask) {
+        guard let index = config.relayTasks.firstIndex(where: { $0.id == task.id }) else { return }
+        ui.deleteTask = config.relayTasks[index]
+    }
+
     private func addSource() {
-        let variable = ResultVariable("data")!
+        ui.isNewSource = true
+        ui.editingVariableText = "data"
         ui.editingSource = DataSource(
             name: NSLocalizedString("Untitled data source", comment: ""),
-            resultVariable: variable
+            resultVariable: ResultVariable("data")!
         )
     }
 
     private func addTask() {
+        ui.isNewTask = true
         ui.editingTask = RelayTask(name: NSLocalizedString("Untitled task", comment: ""))
     }
 
@@ -402,34 +503,22 @@ struct RelayTab: View {
 // MARK: - Data source editor
 
 private struct DataSourceEditView: View {
-    private final class DraftState: ObservableObject {
-        @Published var draft: DataSource
-        @Published var variableText: String
-        init(_ source: DataSource) {
-            draft = source
-            variableText = source.resultVariable.rawValue
-        }
-    }
-
-    @StateObject private var state: DraftState
+    @Binding var draft: DataSource
+    @Binding var variableText: String
+    let isNew: Bool
     let onCancel: () -> Void
-    let onSave: (DataSource, String) -> Void
-
-    init(initial: DataSource, onCancel: @escaping () -> Void,
-         onSave: @escaping (DataSource, String) -> Void) {
-        _state = StateObject(wrappedValue: DraftState(initial))
-        self.onCancel = onCancel
-        self.onSave = onSave
-    }
+    let onSave: () -> Void
+    let onDelete: (() -> Void)?
 
     var body: some View {
         VStack(spacing: 0) {
             Form {
-                Section(NSLocalizedString("Data sources", comment: "")) {
-                    TextField(NSLocalizedString("Name", comment: ""), text: $state.draft.name)
-                    TextField(NSLocalizedString("URL", comment: ""), text: $state.draft.url)
+                Section(NSLocalizedString("Data source", comment: "")) {
+                    TextField(NSLocalizedString("Name", comment: ""), text: $draft.name)
+                    TextField(NSLocalizedString("URL", comment: ""), text: $draft.url,
+                              prompt: Text(NSLocalizedString("https://example.com/hook", comment: "")))
                         .textFieldStyle(.roundedBorder)
-                    Picker(NSLocalizedString("Method", comment: ""), selection: $state.draft.method) {
+                    Picker(NSLocalizedString("Method", comment: ""), selection: $draft.method) {
                         ForEach(RelayHTTPMethod.allCases, id: \.self) { method in
                             Text(method.rawValue).tag(method)
                         }
@@ -438,95 +527,150 @@ private struct DataSourceEditView: View {
                 }
 
                 Section(NSLocalizedString("API key", comment: "")) {
-                    SecureField(NSLocalizedString("API key", comment: ""), text: $state.draft.apiKey)
+                    SecureField(NSLocalizedString("API key", comment: ""), text: $draft.apiKey)
+                        .textFieldStyle(.roundedBorder)
+                    Text(NSLocalizedString("Only injected into {{@apiKey}} headers; never logged.", comment: ""))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                 }
 
-                RelayHeaderEditor(headers: $state.draft.headers)
+                Section {
+                    ScrollView {
+                        VStack(spacing: 6) {
+                            ForEach(draft.headers.indices, id: \.self) { index in
+                                HStack(spacing: 8) {
+                                    TextField("", text: $draft.headers[index].key,
+                                              prompt: Text(NSLocalizedString("Authorization", comment: "")))
+                                        .textFieldStyle(.roundedBorder)
+                                        .accessibilityLabel(Text(NSLocalizedString("Key", comment: "")))
+                                    TextField("", text: $draft.headers[index].value,
+                                              prompt: Text(NSLocalizedString("Bearer {{state}}", comment: "")))
+                                        .textFieldStyle(.roundedBorder)
+                                        .accessibilityLabel(Text(NSLocalizedString("Value", comment: "")))
+                                    Button(role: .destructive) {
+                                        draft.headers.remove(at: index)
+                                    } label: {
+                                        Image(systemName: "minus.circle.fill")
+                                    }
+                                    .buttonStyle(.borderless)
+                                    .accessibilityLabel(Text(NSLocalizedString("Delete", comment: "")))
+                                }
+                            }
+                        }
+                        .padding(8)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 110, maxHeight: 110)
+                    .background(
+                        RoundedRectangle(cornerRadius: 8)
+                            .fill(Color.secondary.opacity(0.08))
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 8)
+                            .stroke(Color.secondary.opacity(0.25), lineWidth: 1)
+                    )
+                } header: {
+                    HStack(spacing: 8) {
+                        Text(NSLocalizedString("Headers", comment: ""))
+                        Button(NSLocalizedString("Add header", comment: "")) {
+                            draft.headers.append(HeaderKV())
+                        }
+                    }
+                }
 
                 Section(NSLocalizedString("Result variable", comment: "")) {
-                    TextField(NSLocalizedString("Result variable", comment: ""), text: $state.variableText)
+                    TextField(NSLocalizedString("Result variable", comment: ""), text: $variableText,
+                              prompt: Text("account"))
                         .textFieldStyle(.roundedBorder)
-                }
-                Section(NSLocalizedString("Extract path", comment: "")) {
-                    TextField(NSLocalizedString("Extract path", comment: ""), text: $state.draft.extractPath)
-                        .textFieldStyle(.roundedBorder)
-                }
-                Section(NSLocalizedString("Success condition", comment: "")) {
-                    TextField(NSLocalizedString("Success condition", comment: ""), text: $state.draft.successCondition)
-                        .textFieldStyle(.roundedBorder)
-                }
-                Section(NSLocalizedString("Poll interval", comment: "")) {
-                    HStack {
-                        Text(NSLocalizedString("Poll interval", comment: ""))
-                        Spacer()
-                        TextField("", value: $state.draft.pollInterval, format: .number)
-                            .textFieldStyle(.roundedBorder)
-                            .frame(width: 80)
-                            .multilineTextAlignment(.trailing)
+                    Text(NSLocalizedString("Letters, digits and underscore; start with a letter or underscore.", comment: ""))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    if ResultVariable(variableText) == nil {
+                        Text(NSLocalizedString("Invalid result variable", comment: ""))
+                            .font(.caption)
+                            .foregroundStyle(.red)
                     }
-                    Picker(NSLocalizedString("Poll unit", comment: ""), selection: $state.draft.pollUnit) {
+                }
+
+                Section(NSLocalizedString("Extract path", comment: "")) {
+                    TextField(NSLocalizedString("Extract path", comment: ""), text: $draft.extractPath)
+                        .textFieldStyle(.roundedBorder)
+                    Text(NSLocalizedString("Dot path, empty = whole body", comment: ""))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+
+                Section(NSLocalizedString("Success condition", comment: "")) {
+                    TextField(NSLocalizedString("Success condition", comment: ""), text: $draft.successCondition)
+                        .textFieldStyle(.roundedBorder)
+                    Text(NSLocalizedString("key = value", comment: ""))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+
+                Section(NSLocalizedString("Poll interval", comment: "")) {
+                    // Plain Form row: an HStack{Text, Spacer, narrow TextField} here
+                    // collapses the whole Form into a narrow right-aligned column.
+                    TextField(NSLocalizedString("Poll interval", comment: ""), value: $draft.pollInterval, format: .number)
+                        .textFieldStyle(.roundedBorder)
+                    Picker(NSLocalizedString("Poll unit", comment: ""), selection: $draft.pollUnit) {
                         ForEach(PollUnit.allCases, id: \.self) { unit in
                             Text(NSLocalizedString(unit.rawValue, comment: "")).tag(unit)
                         }
                     }
                     .pickerStyle(.segmented)
+                    if draft.pollInterval <= 0 {
+                        Text(NSLocalizedString("Must be greater than 0", comment: ""))
+                            .font(.caption)
+                            .foregroundStyle(.red)
+                    }
                 }
+
                 Section {
-                    Toggle(NSLocalizedString("Activate", comment: ""), isOn: $state.draft.enabled)
+                    Toggle(NSLocalizedString("Activate", comment: ""), isOn: $draft.enabled)
                 }
             }
 
             HStack {
+                if let onDelete {
+                    Button(NSLocalizedString("Delete", comment: ""), role: .destructive) { onDelete() }
+                }
                 Spacer()
                 Button(NSLocalizedString("Cancel", comment: "")) { onCancel() }
-                Button(NSLocalizedString("Save", comment: "")) { onSave(state.draft, state.variableText) }
+                Button(NSLocalizedString("Save", comment: "")) { onSave() }
                     .disabled(!canSave)
             }
             .padding([.top, .horizontal], 12)
         }
-        .frame(width: 620, height: 720)
+        .frame(width: 700, height: 800)
     }
 
     private var canSave: Bool {
-        !state.draft.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-            && !state.draft.url.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-            && ResultVariable(state.variableText) != nil
-            && state.draft.pollInterval > 0
+        !draft.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            && !draft.url.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            && ResultVariable(variableText) != nil
+            && draft.pollInterval > 0
     }
 }
 
 // MARK: - Relay task editor
 
 private struct RelayTaskEditView: View {
-    private final class DraftState: ObservableObject {
-        @Published var draft: RelayTask
-        init(_ task: RelayTask) { draft = task }
-    }
-
-    @StateObject private var state: DraftState
+    @Binding var draft: RelayTask
     let sources: [DataSource]
+    let isNew: Bool
     let onCancel: () -> Void
-    let onSave: (RelayTask) -> Void
-
-    init(initial: RelayTask, sources: [DataSource], onCancel: @escaping () -> Void,
-         onSave: @escaping (RelayTask) -> Void) {
-        var seeded = initial
-        let available = Set(sources.map(\.id))
-        seeded.dataSourceIDs = initial.dataSourceIDs.filter { available.contains($0) }
-        _state = StateObject(wrappedValue: DraftState(seeded))
-        self.sources = sources
-        self.onCancel = onCancel
-        self.onSave = onSave
-    }
+    let onSave: () -> Void
+    let onDelete: (() -> Void)?
 
     var body: some View {
         VStack(spacing: 0) {
             Form {
-                Section(NSLocalizedString("Relay tasks", comment: "")) {
-                    TextField(NSLocalizedString("Name", comment: ""), text: $state.draft.name)
-                    TextField(NSLocalizedString("URL", comment: ""), text: $state.draft.url)
+                Section(NSLocalizedString("Relay task", comment: "")) {
+                    TextField(NSLocalizedString("Name", comment: ""), text: $draft.name)
+                    TextField(NSLocalizedString("URL", comment: ""), text: $draft.url,
+                              prompt: Text(NSLocalizedString("https://example.com/hook", comment: "")))
                         .textFieldStyle(.roundedBorder)
-                    Picker(NSLocalizedString("Method", comment: ""), selection: $state.draft.method) {
+                    Picker(NSLocalizedString("Method", comment: ""), selection: $draft.method) {
                         ForEach(RelayHTTPMethod.allCases, id: \.self) { method in
                             Text(method.rawValue).tag(method)
                         }
@@ -534,22 +678,69 @@ private struct RelayTaskEditView: View {
                     .pickerStyle(.menu)
                 }
 
-                RelayHeaderEditor(headers: $state.draft.headers)
-
-                Section(NSLocalizedString("Body template", comment: "")) {
-                    TextEditor(text: $state.draft.bodyTemplate)
-                        .font(.system(.body, design: .monospaced))
-                        .frame(height: 140)
+                Section {
+                    ScrollView {
+                        VStack(spacing: 6) {
+                            ForEach(draft.headers.indices, id: \.self) { index in
+                                HStack(spacing: 8) {
+                                    TextField("", text: $draft.headers[index].key,
+                                              prompt: Text(NSLocalizedString("Authorization", comment: "")))
+                                        .textFieldStyle(.roundedBorder)
+                                        .accessibilityLabel(Text(NSLocalizedString("Key", comment: "")))
+                                    TextField("", text: $draft.headers[index].value,
+                                              prompt: Text(NSLocalizedString("Bearer {{state}}", comment: "")))
+                                        .textFieldStyle(.roundedBorder)
+                                        .accessibilityLabel(Text(NSLocalizedString("Value", comment: "")))
+                                    Button(role: .destructive) {
+                                        draft.headers.remove(at: index)
+                                    } label: {
+                                        Image(systemName: "minus.circle.fill")
+                                    }
+                                    .buttonStyle(.borderless)
+                                    .accessibilityLabel(Text(NSLocalizedString("Delete", comment: "")))
+                                }
+                            }
+                        }
+                        .padding(8)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 110, maxHeight: 110)
+                    .background(
+                        RoundedRectangle(cornerRadius: 8)
+                            .fill(Color.secondary.opacity(0.08))
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 8)
+                            .stroke(Color.secondary.opacity(0.25), lineWidth: 1)
+                    )
+                } header: {
+                    HStack(spacing: 8) {
+                        Text(NSLocalizedString("Headers", comment: ""))
+                        Button(NSLocalizedString("Add header", comment: "")) {
+                            draft.headers.append(HeaderKV())
+                        }
+                    }
                 }
 
-                Section(NSLocalizedString("Heartbeat (seconds)", comment: "")) {
-                    HStack {
-                        Text(NSLocalizedString("Heartbeat (seconds)", comment: ""))
-                        Spacer()
-                        TextField("", value: $state.draft.heartbeatSeconds, format: .number)
-                            .textFieldStyle(.roundedBorder)
-                            .frame(width: 80)
-                            .multilineTextAlignment(.trailing)
+                Section(NSLocalizedString("Body template", comment: "")) {
+                    TextEditor(text: $draft.bodyTemplate)
+                        .font(.system(.body, design: .monospaced))
+                        .frame(height: 140)
+                    Text(placeholderHint)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+
+                Section(NSLocalizedString("Heartbeat", comment: "")) {
+                    // Same Form layout constraint as the poll interval row.
+                    TextField(NSLocalizedString("Heartbeat (seconds)", comment: ""), value: $draft.heartbeatSeconds, format: .number)
+                        .textFieldStyle(.roundedBorder)
+                    Text(NSLocalizedString("Seconds between relay sends.", comment: ""))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    if draft.heartbeatSeconds <= 0 {
+                        Text(NSLocalizedString("Must be greater than 0", comment: ""))
+                            .font(.caption)
+                            .foregroundStyle(.red)
                     }
                 }
 
@@ -561,84 +752,59 @@ private struct RelayTaskEditView: View {
                             HStack {
                                 Text(source.name.isEmpty ? NSLocalizedString("Untitled data source", comment: "") : source.name)
                                 Spacer()
-                                Text(source.resultVariable.rawValue)
+                                Text("{{\(source.resultVariable.rawValue)}}")
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                                 Image(systemName: "checkmark")
-                                    .opacity(state.draft.dataSourceIDs.contains(source.id) ? 1 : 0)
+                                    .opacity(draft.dataSourceIDs.contains(source.id) ? 1 : 0)
                             }
                         }
                         .buttonStyle(.borderless)
                     }
                     if sources.isEmpty {
-                        Text(NSLocalizedString("No data sources", comment: ""))
+                        Text(NSLocalizedString("Create a data source first.", comment: ""))
                             .foregroundStyle(.secondary)
                     }
                 }
 
                 Section {
-                    Toggle(NSLocalizedString("Activate", comment: ""), isOn: $state.draft.enabled)
+                    Toggle(NSLocalizedString("Activate", comment: ""), isOn: $draft.enabled)
                 }
             }
 
             HStack {
+                if let onDelete {
+                    Button(NSLocalizedString("Delete", comment: ""), role: .destructive) { onDelete() }
+                }
                 Spacer()
                 Button(NSLocalizedString("Cancel", comment: "")) { onCancel() }
-                Button(NSLocalizedString("Save", comment: "")) { onSave(state.draft) }
+                Button(NSLocalizedString("Save", comment: "")) { onSave() }
                     .disabled(!canSave)
             }
             .padding([.top, .horizontal], 12)
         }
-        .frame(width: 640, height: 720)
+        .frame(width: 700, height: 800)
+    }
+
+    private var placeholderHint: String {
+        let vars = sources.filter { draft.dataSourceIDs.contains($0.id) }
+            .map { "{{\($0.resultVariable.rawValue)}}" }
+        return NSLocalizedString("Available placeholders:", comment: "")
+            + (vars.isEmpty ? "" : " " + vars.joined(separator: " "))
     }
 
     private var canSave: Bool {
-        !state.draft.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-            && !state.draft.url.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-            && !state.draft.dataSourceIDs.isEmpty
-            && state.draft.heartbeatSeconds > 0
+        !draft.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            && !draft.url.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            && !draft.dataSourceIDs.isEmpty
+            && draft.heartbeatSeconds > 0
     }
 
     private func toggleSource(_ id: UUID) {
-        if state.draft.dataSourceIDs.contains(id) {
-            state.draft.dataSourceIDs.removeAll { $0 == id }
+        if draft.dataSourceIDs.contains(id) {
+            draft.dataSourceIDs.removeAll { $0 == id }
         } else {
-            state.draft.dataSourceIDs.append(id)
-        }
-    }
-}
-
-// MARK: - Header rows
-
-private struct RelayHeaderEditor: View {
-    @Binding var headers: [HeaderKV]
-
-    var body: some View {
-        Section {
-            ForEach(headers.indices, id: \.self) { index in
-                HStack(spacing: 8) {
-                    TextField("", text: $headers[index].key, prompt: Text(NSLocalizedString("Key", comment: "")))
-                        .textFieldStyle(.roundedBorder)
-                        .accessibilityLabel(Text(NSLocalizedString("Key", comment: "")))
-                    TextField("", text: $headers[index].value, prompt: Text(NSLocalizedString("Value", comment: "")))
-                        .textFieldStyle(.roundedBorder)
-                        .accessibilityLabel(Text(NSLocalizedString("Value", comment: "")))
-                    Button(role: .destructive) {
-                        headers.remove(at: index)
-                    } label: {
-                        Image(systemName: "minus.circle.fill")
-                    }
-                    .buttonStyle(.borderless)
-                    .accessibilityLabel(Text(NSLocalizedString("Delete", comment: "")))
-                }
-            }
-        } header: {
-            HStack(spacing: 8) {
-                Text(NSLocalizedString("Headers", comment: ""))
-                Button(NSLocalizedString("Add Header", comment: "")) {
-                    headers.append(HeaderKV())
-                }
-            }
+            draft.dataSourceIDs.append(id)
         }
     }
 }
