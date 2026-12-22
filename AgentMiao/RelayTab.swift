@@ -645,6 +645,13 @@ private struct DataSourceEditView: View {
                             .font(.caption)
                             .foregroundStyle(.red)
                     }
+                    TextField(NSLocalizedString("Request timeout (seconds)", comment: ""), value: $draft.timeoutSeconds, format: .number)
+                        .textFieldStyle(.roundedBorder)
+                    if draft.timeoutSeconds <= 0 {
+                        Text(NSLocalizedString("Must be greater than 0", comment: ""))
+                            .font(.caption)
+                            .foregroundStyle(.red)
+                    }
                 }
 
                 Section {
@@ -663,7 +670,7 @@ private struct DataSourceEditView: View {
             }
             .padding([.top, .horizontal], 12)
         }
-        .frame(width: 700, height: 800)
+        .frame(width: 700, height: 900)
     }
 
     private var canSave: Bool {
@@ -671,6 +678,7 @@ private struct DataSourceEditView: View {
             && !draft.url.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             && ResultVariable(variableText) != nil
             && draft.pollInterval > 0
+            && draft.timeoutSeconds > 0
             && draft.trimMaxItems >= 0
     }
 }

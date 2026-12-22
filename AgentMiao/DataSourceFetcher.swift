@@ -60,8 +60,13 @@ final class DataSourceFetcher {
             self.session = session
         } else {
             let cfg = URLSessionConfiguration.ephemeral
-            cfg.timeoutIntervalForRequest = 15
-            cfg.timeoutIntervalForResource = 15
+            // Per-request timeouts come from each source; keep the resource
+            // timeout out of the way so a custom value is not capped at 15s.
+            cfg.timeoutIntervalForResource = 24 * 60 * 60
+            // CFNetwork otherwise derives Accept-Language from the system
+            // locale; pin it so upstream APIs see a stable value. A source
+            // header with the same name still overrides this default.
+            cfg.httpAdditionalHeaders = ["Accept-Language": "en"]
             self.session = URLSession(configuration: cfg)
         }
     }
@@ -76,7 +81,7 @@ final class DataSourceFetcher {
 
         var request = URLRequest(url: url)
         request.httpMethod = source.method.rawValue
-        request.timeoutInterval = 15
+        request.timeoutInterval = TimeInterval(source.timeoutSeconds > 0 ? source.timeoutSeconds : 15)
 
         for header in source.headers {
             let key = header.key.trimmingCharacters(in: .whitespacesAndNewlines)

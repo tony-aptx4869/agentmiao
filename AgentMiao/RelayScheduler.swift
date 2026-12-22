@@ -235,7 +235,7 @@ final class RelayScheduler {
             source.url, source.method.rawValue, source.apiKey, headers,
             source.resultVariable.rawValue, source.extractPath, source.successCondition,
             "\(source.pollInterval)", source.pollUnit.rawValue, "\(source.enabled)",
-            source.trimPath, "\(source.trimMaxItems)", source.trimKeepFields
+            "\(source.timeoutSeconds)", source.trimPath, "\(source.trimMaxItems)", source.trimKeepFields
         ].joined(separator: "\u{1F}")
     }
 

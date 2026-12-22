@@ -1515,6 +1515,16 @@
           }
         }
       }
+    },
+    "Request timeout (seconds)": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请求超时（秒）"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

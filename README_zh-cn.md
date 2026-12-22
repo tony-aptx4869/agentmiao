@@ -25,6 +25,12 @@
   - `{{state_icon}}` —— 请求所选图标方案中的当前状态值
   - `{{timestamp}}` —— 系统时区 `YYYY-MM-DD HH:mm:ss`
   - `{{session_id}}`、`{{message}}`
+- **API 中转站** —— 设置中的“中转”页签可选启用，包含数据源与中转任务：
+  - 数据源按可配置间隔拉取任意 JSON 接口，可为每个数据源单独配置请求超时（秒，默认 15）。成功响应只在内存中保留最近一次快照；拉取失败时保留旧快照，但关联任务不会发送过期数据。
+  - 可配置 HTTP 方法、apiKey（仅可在该数据源 Header 中以 `{{@apiKey}}` 引用）、Headers、`extractPath`、`successCondition`，以及结果裁剪（`trimPath` / `trimMaxItems` / `trimKeepFields`，限制数组条数并只保留指定字段）。
+  - 数据源请求默认固定发送 `Accept-Language: en`；若数据源 Header 中自定义了 `Accept-Language`，以自定义值为准。其余默认 Header 由 URLSession 提供（`User-Agent`、`Accept`、`Accept-Encoding`、`Connection`），再加上数据源配置的 Header。
+  - 中转任务按心跳取关联数据源的快照，渲染 Body 模板并以 JSON 发送；任务未显式设置 `Content-Type` 时默认发送 `application/json`。
+  - 429、超时和网络错误触发指数退避（上限 15 分钟）；401 / 403 停止自动轮询，直到修改配置或手动触发。
 - **推送控制** —— 菜单和设置中均有总开关，可配置通用心跳间隔
 - **日志** —— OSLog + 按天轮转的日志文件（`~/Library/Logs/AgentMiao/`，保留 7 天）：记录界面操作、设置变更（旧值 → 新值）、每次推送（紧凑 JSON）及全部状态转换
 - **国际化** —— 支持 English 与简体中文，可通过 String Catalog 自行添加更多语言
@@ -52,7 +58,7 @@ audit spool (.jsonl) ──> AuditWatcher（待审批检测）      AgentMiao �
 2. 将 **AgentMiao.app** 拖入 **Applications（应用程序）**
 3. 应用未公证：首次**右键 → 打开**，或在 系统设置 → 隐私与安全性 中允许
 4. hooks 会在首次启动时自动安装。菜单栏 **Install/Update WorkBuddy Hooks…** 仍可手动使用，修改前会自动备份 `~/.workbuddy/settings.json`
-5. 打开 **设置**，在“请求列表”页签添加请求，在“请求头”页签配置公共请求头
+5. 打开 **设置**，在“请求列表”页签添加请求，在“请求头”页签配置公共请求头；如需 API 中转，在“中转”页签配置数据源与中转任务
 
 ## 从源码构建
 
@@ -71,11 +77,11 @@ xcodebuild -project AgentMiao.xcodeproj -scheme AgentMiao \
 
 | 项目                                   | 位置                                                                                                   |
 | ------------------------------------ | ---------------------------------------------------------------------------------------------------- |
-| 应用设置（请求列表、图标方案、公共请求头、心跳、推送开关） | `~/Library/Preferences/vip.aptx4869.agentmiao.plist`                                                 |
+| 应用设置（请求列表、图标方案、公共请求头、心跳、推送开关、中转配置；中转快照仅在内存，不落盘） | `~/Library/Preferences/vip.aptx4869.agentmiao.plist`                                                 |
 | 各会话状态文件                              | `~/.workbuddy/status-monitor/sessions/`                                                              |
 | Hook 上报脚本                            | `~/.workbuddy/status-monitor/hook_report.sh`                                                         |
 | WorkBuddy hooks 注册                   | `~/.workbuddy/settings.json`                                                                         |
-| 日志                                   | `~/Library/Logs/AgentMiao/AgentMiao-YYYY-MM-DD.log`（亦可在「控制台」按 subsystem `vip.aptx4869.agentmiao` 过滤） |
+| 日志（含中转拉取/发送状态与脱敏错误，不记录 payload 与密钥） | `~/Library/Logs/AgentMiao/AgentMiao-YYYY-MM-DD.log`（亦可在「控制台」按 subsystem `vip.aptx4869.agentmiao` 过滤） |
 
 ## 国际化
 

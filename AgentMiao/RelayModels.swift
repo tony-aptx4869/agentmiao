@@ -56,6 +56,8 @@ struct DataSource: Identifiable, Codable {
     var pollInterval: Int
     var pollUnit: PollUnit
     var enabled: Bool
+    /// Per-request timeout in seconds.
+    var timeoutSeconds: Int
     /// Optional trimming applied to the extracted result so large responses fit
     /// a receiver's body limit. Empty `trimPath` disables trimming.
     var trimPath: String
@@ -67,7 +69,7 @@ struct DataSource: Identifiable, Codable {
     enum CodingKeys: String, CodingKey {
         case id, name, url, method, apiKey, headers, resultVariable
         case extractPath, successCondition, pollInterval, pollUnit, enabled
-        case trimPath, trimMaxItems, trimKeepFields
+        case timeoutSeconds, trimPath, trimMaxItems, trimKeepFields
     }
 
     init(id: UUID = UUID(),
@@ -82,6 +84,7 @@ struct DataSource: Identifiable, Codable {
          pollInterval: Int = 60,
          pollUnit: PollUnit = .seconds,
          enabled: Bool = true,
+         timeoutSeconds: Int = 15,
          trimPath: String = "",
          trimMaxItems: Int = 0,
          trimKeepFields: String = "") {
@@ -97,12 +100,13 @@ struct DataSource: Identifiable, Codable {
         self.pollInterval = pollInterval
         self.pollUnit = pollUnit
         self.enabled = enabled
+        self.timeoutSeconds = timeoutSeconds
         self.trimPath = trimPath
         self.trimMaxItems = trimMaxItems
         self.trimKeepFields = trimKeepFields
     }
 
-    /// Decodes configs written before the trim fields existed.
+    /// Decodes configs written before the timeout and trim fields existed.
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         id = try c.decode(UUID.self, forKey: .id)
@@ -117,6 +121,7 @@ struct DataSource: Identifiable, Codable {
         pollInterval = try c.decode(Int.self, forKey: .pollInterval)
         pollUnit = try c.decode(PollUnit.self, forKey: .pollUnit)
         enabled = try c.decode(Bool.self, forKey: .enabled)
+        timeoutSeconds = try c.decodeIfPresent(Int.self, forKey: .timeoutSeconds) ?? 15
         trimPath = try c.decodeIfPresent(String.self, forKey: .trimPath) ?? ""
         trimMaxItems = try c.decodeIfPresent(Int.self, forKey: .trimMaxItems) ?? 0
         trimKeepFields = try c.decodeIfPresent(String.self, forKey: .trimKeepFields) ?? ""

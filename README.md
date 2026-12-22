@@ -25,6 +25,12 @@ The name: **Agent** + **Miao** (喵, "meow") — a cat that keeps an eye on your
   - `{{state_icon}}` — value from the request's selected scheme
   - `{{timestamp}}` — `YYYY-MM-DD HH:mm:ss` in system time zone
   - `{{session_id}}`, `{{message}}`
+- **API relay** — optional Relay tab with data sources and relay tasks:
+  - Data sources poll any JSON endpoint on a configurable interval and per-source timeout (seconds, default 15). A successful response is kept only in memory as the latest snapshot; failures keep the old snapshot but block linked tasks from sending stale data.
+  - Options: HTTP method, apiKey (usable only as `{{@apiKey}}` inside that source's headers), headers, `extractPath`, `successCondition`, and result trimming (`trimPath`, `trimMaxItems`, `trimKeepFields`) to cap arrays and keep selected fields.
+  - Outgoing data-source requests default to `Accept-Language: en`; a source header named `Accept-Language` overrides it. Other headers come from URLSession defaults (`User-Agent`, `Accept`, `Accept-Encoding`, `Connection`), plus whatever is configured on the source.
+  - Relay tasks render a body template from linked source variables on their heartbeat and send JSON; `Content-Type: application/json` is added by default unless the task sets its own.
+  - Exponential backoff (up to 15 minutes) on 429, timeout, and network errors; 401/403 stop automatic polling until the config changes or the source is triggered manually.
 - **Push control** — master push switch in both the menu and Settings, plus a configurable global heartbeat interval
 - **Logging** — OSLog + daily rotating log files (`~/Library/Logs/AgentMiao/`, 7-day retention): UI actions, setting changes (old → new), every push with compact JSON body, and all state transitions
 - **Internationalized** — English and Simplified Chinese, ready for more languages via String Catalogs
@@ -50,7 +56,7 @@ audit spool (.jsonl) ──> AuditWatcher (pending approval?)   AgentMiao aggreg
 2. Drag **AgentMiao.app** to **Applications**
 3. The app is not notarized: **right-click → Open** the first time, or allow it in System Settings → Privacy & Security
 4. Hooks are installed automatically on first launch. The menu item **Install/Update WorkBuddy Hooks…** remains available and backs up `~/.workbuddy/settings.json` before modifying it.
-5. Open **Settings**, add requests in the **Requests** tab, and configure common headers in the **Headers** tab
+5. Open **Settings**, add requests in the **Requests** tab, configure common headers in the **Headers** tab, and (optionally) set up data sources and relay tasks in the **Relay** tab
 
 ## Build from source
 
@@ -69,11 +75,11 @@ Or open `AgentMiao.xcodeproj` in Xcode and press ⌘R.
 
 | Item | Location |
 |---|---|
-| App settings (requests, icon schemes, common headers, heartbeat, push switch) | `~/Library/Preferences/vip.aptx4869.agentmiao.plist` |
+| App settings (requests, icon schemes, common headers, heartbeat, push switch, relay config) | `~/Library/Preferences/vip.aptx4869.agentmiao.plist` |
 | Per-session state files | `~/.workbuddy/status-monitor/sessions/` |
 | Hook reporter script | `~/.workbuddy/status-monitor/hook_report.sh` |
 | WorkBuddy hooks registration | `~/.workbuddy/settings.json` |
-| Logs | `~/Library/Logs/AgentMiao/AgentMiao-YYYY-MM-DD.log` (also in Console.app, subsystem `vip.aptx4869.agentmiao`) |
+| Logs (includes relay fetch/send status and redacted errors; never payloads or secrets) | `~/Library/Logs/AgentMiao/AgentMiao-YYYY-MM-DD.log` (also in Console.app, subsystem `vip.aptx4869.agentmiao`) |
 
 ## Internationalization
 
