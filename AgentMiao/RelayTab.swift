@@ -607,6 +607,28 @@ private struct DataSourceEditView: View {
                         .foregroundStyle(.secondary)
                 }
 
+                Section(NSLocalizedString("Trim result", comment: "")) {
+                    TextField(NSLocalizedString("Array path", comment: ""), text: $draft.trimPath,
+                              prompt: Text(verbatim: "titles"))
+                        .textFieldStyle(.roundedBorder)
+                    TextField(NSLocalizedString("Keep first N items", comment: ""), value: $draft.trimMaxItems, format: .number)
+                        .textFieldStyle(.roundedBorder)
+                    TextField(NSLocalizedString("Keep only fields", comment: ""), text: $draft.trimKeepFields,
+                              prompt: Text(verbatim: "titleId, name, displayImage"))
+                        .textFieldStyle(.roundedBorder)
+                    Text(NSLocalizedString("Dot path relative to the extracted value; empty disables trimming.", comment: ""))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Text(NSLocalizedString("0 items = no limit; empty fields = keep all fields.", comment: ""))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    if draft.trimMaxItems < 0 {
+                        Text(NSLocalizedString("Must be 0 or greater", comment: ""))
+                            .font(.caption)
+                            .foregroundStyle(.red)
+                    }
+                }
+
                 Section(NSLocalizedString("Poll interval", comment: "")) {
                     // Plain Form row: an HStack{Text, Spacer, narrow TextField} here
                     // collapses the whole Form into a narrow right-aligned column.
@@ -649,6 +671,7 @@ private struct DataSourceEditView: View {
             && !draft.url.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             && ResultVariable(variableText) != nil
             && draft.pollInterval > 0
+            && draft.trimMaxItems >= 0
     }
 }
 

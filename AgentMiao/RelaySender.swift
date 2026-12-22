@@ -132,10 +132,17 @@ final class RelaySender {
         request.httpMethod = task.method.rawValue
         request.timeoutInterval = 15
         request.httpBody = Data(body.utf8)
+        var hasContentType = false
         for header in task.headers {
             let key = header.key.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !key.isEmpty else { continue }
+            if key.lowercased() == "content-type" { hasContentType = true }
             request.setValue(header.value, forHTTPHeaderField: key)
+        }
+        if !hasContentType {
+            // The body is always rendered JSON; without this header receivers
+            // such as PhoneBox store the payload as a plain string.
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         }
 
         session.dataTask(with: request) { [weak self] _, response, error in

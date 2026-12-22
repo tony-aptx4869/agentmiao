@@ -1445,6 +1445,76 @@
           }
         }
       }
+    },
+    "Trim result": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "结果裁剪"
+          }
+        }
+      }
+    },
+    "Array path": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "数组路径"
+          }
+        }
+      }
+    },
+    "Keep first N items": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保留前 N 条"
+          }
+        }
+      }
+    },
+    "Keep only fields": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仅保留字段"
+          }
+        }
+      }
+    },
+    "Dot path relative to the extracted value; empty disables trimming.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "相对提取结果的点路径；留空则不裁剪。"
+          }
+        }
+      }
+    },
+    "0 items = no limit; empty fields = keep all fields.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0 条 = 不限制条数；字段留空 = 保留全部字段。"
+          }
+        }
+      }
+    },
+    "Must be 0 or greater": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "必须大于或等于 0"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

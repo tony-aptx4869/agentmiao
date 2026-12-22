@@ -146,7 +146,75 @@ final class DataSourceFetcher {
         guard let extracted = path.isEmpty ? json : Self.value(at: path, in: json) else {
             return .failure(.other("extract path missing"))
         }
-        return .success(extracted)
+        switch Self.applyTrim(extracted, source: source) {
+        case .success(let trimmed):
+            return .success(trimmed)
+        case .failure(let failure):
+            return .failure(failure)
+        }
+    }
+
+    // MARK: - Result trimming
+
+    /// Applies the optional trim config to the extracted value. Only the array at
+    /// `trimPath` (relative to the extracted value) is touched: it is capped to
+    /// `trimMaxItems` entries (0 = no limit) and, when `trimKeepFields` is set,
+    /// each object entry keeps only the listed keys.
+    static func applyTrim(_ value: Any, source: DataSource) -> Result<Any, FetchFailure> {
+        let path = source.trimPath.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !path.isEmpty else { return .success(value) }
+        let components = path.split(separator: ".").map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+        guard !components.isEmpty, !components.contains(where: { $0.isEmpty }) else {
+            return .failure(.other("invalid trim path"))
+        }
+        let keepFields = source.trimKeepFields
+            .split(separator: ",")
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+        return trimArray(in: value, path: ArraySlice(components),
+                         maxItems: max(0, source.trimMaxItems), keepFields: keepFields)
+    }
+
+    private static func trimArray(in value: Any, path: ArraySlice<String>,
+                                  maxItems: Int, keepFields: [String]) -> Result<Any, FetchFailure> {
+        guard let component = path.first else {
+            guard let array = value as? [Any] else {
+                return .failure(.other("trim path is not an array"))
+            }
+            let capped = maxItems > 0 ? Array(array.prefix(maxItems)) : array
+            guard !keepFields.isEmpty else { return .success(capped) }
+            let kept: [Any] = capped.map { item in
+                guard let object = item as? [String: Any] else { return item }
+                var out: [String: Any] = [:]
+                for key in keepFields {
+                    if let field = object[key] { out[key] = field }
+                }
+                return out
+            }
+            return .success(kept)
+        }
+        let rest = path.dropFirst()
+        if let object = value as? [String: Any], let child = object[component] {
+            switch trimArray(in: child, path: rest, maxItems: maxItems, keepFields: keepFields) {
+            case .success(let newChild):
+                var copy = object
+                copy[component] = newChild
+                return .success(copy)
+            case .failure(let failure):
+                return .failure(failure)
+            }
+        }
+        if let array = value as? [Any], let index = Int(component), array.indices.contains(index) {
+            switch trimArray(in: array[index], path: rest, maxItems: maxItems, keepFields: keepFields) {
+            case .success(let newChild):
+                var copy = array
+                copy[index] = newChild
+                return .success(copy)
+            case .failure(let failure):
+                return .failure(failure)
+            }
+        }
+        return .failure(.other("trim path missing"))
     }
 
     private func matchesCondition(_ condition: String, in json: Any) -> Bool {

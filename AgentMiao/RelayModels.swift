@@ -56,6 +56,19 @@ struct DataSource: Identifiable, Codable {
     var pollInterval: Int
     var pollUnit: PollUnit
     var enabled: Bool
+    /// Optional trimming applied to the extracted result so large responses fit
+    /// a receiver's body limit. Empty `trimPath` disables trimming.
+    var trimPath: String
+    /// Keep only the first N items of the array at `trimPath`; 0 = no limit.
+    var trimMaxItems: Int
+    /// Comma-separated keys kept on each object item of that array; empty = keep all.
+    var trimKeepFields: String
+
+    enum CodingKeys: String, CodingKey {
+        case id, name, url, method, apiKey, headers, resultVariable
+        case extractPath, successCondition, pollInterval, pollUnit, enabled
+        case trimPath, trimMaxItems, trimKeepFields
+    }
 
     init(id: UUID = UUID(),
          name: String = "",
@@ -68,7 +81,10 @@ struct DataSource: Identifiable, Codable {
          successCondition: String = "",
          pollInterval: Int = 60,
          pollUnit: PollUnit = .seconds,
-         enabled: Bool = true) {
+         enabled: Bool = true,
+         trimPath: String = "",
+         trimMaxItems: Int = 0,
+         trimKeepFields: String = "") {
         self.id = id
         self.name = name
         self.url = url
@@ -81,6 +97,29 @@ struct DataSource: Identifiable, Codable {
         self.pollInterval = pollInterval
         self.pollUnit = pollUnit
         self.enabled = enabled
+        self.trimPath = trimPath
+        self.trimMaxItems = trimMaxItems
+        self.trimKeepFields = trimKeepFields
+    }
+
+    /// Decodes configs written before the trim fields existed.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(UUID.self, forKey: .id)
+        name = try c.decode(String.self, forKey: .name)
+        url = try c.decode(String.self, forKey: .url)
+        method = try c.decode(RelayHTTPMethod.self, forKey: .method)
+        apiKey = try c.decode(String.self, forKey: .apiKey)
+        headers = try c.decode([HeaderKV].self, forKey: .headers)
+        resultVariable = try c.decode(ResultVariable.self, forKey: .resultVariable)
+        extractPath = try c.decode(String.self, forKey: .extractPath)
+        successCondition = try c.decode(String.self, forKey: .successCondition)
+        pollInterval = try c.decode(Int.self, forKey: .pollInterval)
+        pollUnit = try c.decode(PollUnit.self, forKey: .pollUnit)
+        enabled = try c.decode(Bool.self, forKey: .enabled)
+        trimPath = try c.decodeIfPresent(String.self, forKey: .trimPath) ?? ""
+        trimMaxItems = try c.decodeIfPresent(Int.self, forKey: .trimMaxItems) ?? 0
+        trimKeepFields = try c.decodeIfPresent(String.self, forKey: .trimKeepFields) ?? ""
     }
 }
 
