@@ -12,6 +12,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusController: StatusItemController!
     private var cancellables = Set<AnyCancellable>()
     private let requestScheduler = RequestScheduler()
+    let relayScheduler = RelayScheduler()
     private lazy var settingsWindowTitle = NSLocalizedString("AgentMiao Settings", comment: "")
     private lazy var statusBarTitle = Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "AgentMiao"
 
@@ -46,6 +47,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         statusController.update(status: currentStatus, config: config)
 
         requestScheduler.start { [weak self] in self?.currentStatus ?? AgentStatus(state: .available) }
+        if config.relayEnabled { relayScheduler.start() }
 
         watcher.onChange = { [weak self] in
             self?.refreshFromHooks()
@@ -72,6 +74,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 guard let self else { return }
                 self.statusController.update(status: self.currentStatus, config: self.config)
             }
+            .store(in: &cancellables)
+        config.$relayEnabled
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] enabled in
+                guard let self else { return }
+                if enabled { self.relayScheduler.start() } else { self.relayScheduler.stop() }
+            }
+            .store(in: &cancellables)
+        config.$dataSources
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in self?.relayScheduler.reschedule() }
+            .store(in: &cancellables)
+        config.$relayTasks
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in self?.relayScheduler.reschedule() }
             .store(in: &cancellables)
 
         NotificationCenter.default.publisher(for: NSWindow.didUpdateNotification)
@@ -101,6 +118,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationWillTerminate(_ notification: Notification) {
         requestScheduler.stop()
+        relayScheduler.stop()
         AppLogger.shared.log(.system, "AgentMiao terminated")
     }
 

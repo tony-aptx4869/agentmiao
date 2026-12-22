@@ -69,18 +69,20 @@ final class ConfigStore: ObservableObject {
     }
 
     /// Endpoints polled by the API relay.
+    /// Logs carry counts only: DataSource contains apiKey and must never be logged verbatim.
     @Published var dataSources: [DataSource] {
         didSet {
             if let d = try? JSONEncoder().encode(dataSources) { defaults.set(d, forKey: RelayConfigKeys.dataSources) }
-            logChange(RelayConfigKeys.dataSources, Self.compactJSON(oldValue), Self.compactJSON(dataSources))
+            logChange(RelayConfigKeys.dataSources, "\(oldValue.count) entries", "\(dataSources.count) entries")
         }
     }
 
     /// Outbound tasks driven by data source snapshots.
+    /// Logs carry counts only: task headers may hold sensitive values.
     @Published var relayTasks: [RelayTask] {
         didSet {
             if let d = try? JSONEncoder().encode(relayTasks) { defaults.set(d, forKey: RelayConfigKeys.relayTasks) }
-            logChange(RelayConfigKeys.relayTasks, Self.compactJSON(oldValue), Self.compactJSON(relayTasks))
+            logChange(RelayConfigKeys.relayTasks, "\(oldValue.count) entries", "\(relayTasks.count) entries")
         }
     }
 
